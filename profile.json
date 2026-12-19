@@ -1,0 +1,57 @@
+{
+  "name": "Darsh Nanavati",
+  "handle": "DarshNanavati28",
+  "role": "Student & creative coder",
+  "bio": "I build browser experiments that turn pixels into things you can play with. In GlyphLab, a handful of characters can draw a whole planet. Try the Saturn sample and move the resolution slider.",
+  "stack": ["JavaScript", "Canvas API", "HTML", "CSS", "Arduino", "Linux"],
+  "projects": [
+    {
+      "id": "glyphlab",
+      "art": "saturn",
+      "category": "Browser tool",
+      "name": "GlyphLab",
+      "description": "Turn photos and video into ASCII art, one character at a time.",
+      "url": "https://darshnanavati28.github.io/GlyphLab/",
+      "linkLabel": "Launch the studio"
+    },
+    {
+      "id": "portfolio",
+      "art": "knot",
+      "category": "Interactive portfolio",
+      "name": "Behind the Pixels",
+      "description": "Pull apart a wireframe knot and explore my creative coding studies.",
+      "url": "https://darshnanavati.netlify.app/",
+      "linkLabel": "Explore the portfolio"
+    }
+  ],
+  "contributions": [
+    {
+      "title": "Inside GlyphLab’s ASCII engine",
+      "description": "I wrote the brightness-to-character mapping that draws each frame as a grid of type.",
+      "url": "https://github.com/DarshNanavati28/GlyphLab/blob/cf427d5fd66984100595471110ad6c5e2f283b40/ascii-engine.js"
+    }
+  ],
+  "hackathons": [
+    {"title": "Vortexa 3.0", "project": "RailFlow, a railway line management system", "url": "https://darshnanavati.netlify.app/certificates/vortexa-3.pdf"},
+    {"title": "GCET Hackathon 2026"},
+    {"title": "Agri-Tech Hackathon 2026"},
+    {"title": "Quasar 4.0", "detail": "24-hour national hackathon", "url": "https://darshnanavati.netlify.app/certificates/quasar-4-0.pdf"},
+    {"title": "Xtract 4.0", "url": "https://darshnanavati.netlify.app/certificates/xtract-4-0.pdf"}
+  ],
+  "wins": [
+    {"title": "Tanet HACK 25", "award": "Top 10", "project": "Avarduino", "description": "An Arduino-based avalanche detector."}
+  ],
+  "stats": {
+    "asOf": "2026-12-18",
+    "items": [
+      {"value": "20", "label": "GlyphLab commits", "url": "https://github.com/DarshNanavati28/GlyphLab/commits/main/"},
+      {"value": "31", "label": "Certificates", "url": "https://darshnanavati.netlify.app/#certificates"},
+      {"value": "6", "label": "Hackathons"}
+    ]
+  },
+  "contacts": [
+    {"title": "Portfolio", "url": "https://darshnanavati.netlify.app/"},
+    {"title": "LinkedIn", "url": "https://www.linkedin.com/in/darsh-nanavati/"},
+    {"title": "GitHub", "url": "https://github.com/DarshNanavati28"}
+  ]
+}
