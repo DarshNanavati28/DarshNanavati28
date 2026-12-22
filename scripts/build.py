@@ -136,7 +136,7 @@ def build(p):
         files[key+"-mobile.svg"]=renderer(355)
         return link(url,f'<picture><source media="(max-width: 600px)" srcset="./assets/{key}-mobile.svg">{normal}</picture>')
     hero=img("island-walk.gif","100%",p["name"]+" · A pixel hiker walks the coast below four moai at sunset.")
-    sections.append(center(['<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/island-rest.png">'+hero+'</picture>']))
+    sections.append(center([hero]))
     sections.append(center([responsive("intro",lambda w:intro(p,w),p["role"]+". "+p["bio"])]))
     heading("stack","Tech stack")
     stack=[]

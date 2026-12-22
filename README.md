@@ -1,7 +1,7 @@
 <!-- Generated from profile.json. Run python scripts/build.py to update. -->
 
 <p align="center">
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/island-rest.png"><img src="./assets/island-walk.gif" width="100%" alt="Darsh Nanavati · A pixel hiker walks the coast below four moai at sunset."></picture>
+<img src="./assets/island-walk.gif" width="100%" alt="Darsh Nanavati · A pixel hiker walks the coast below four moai at sunset.">
 </p>
 
 <p align="center">

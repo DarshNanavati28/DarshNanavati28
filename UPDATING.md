@@ -1,6 +1,6 @@
 # Updating the island profile
 
-Edit `profile.json` to update the profile. The generated `README.md` uses repository-relative image links, so the page works with the committed assets. The banner is a real looping GIF. A still PNG is available to readers who prefer reduced motion.
+Edit `profile.json` to update the profile. The generated `README.md` uses repository-relative image links, so the page works with the committed assets. The banner is a real looping GIF. The README embeds the GIF directly. A [still version](assets/island-rest.png) is also available.
 
 ## Build locally
 
