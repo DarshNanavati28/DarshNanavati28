@@ -1,19 +1,22 @@
 <!-- Generated from profile.json by scripts/build.py. -->
 
-<p align="center"><img src="./assets/postcard.svg" width="100%" alt="Darsh Nanavati · Student &amp; creative coder. A moai overlooks the Pacific."></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/postcard-still.svg"><img src="./assets/postcard.svg" width="100%" alt="Darsh Nanavati · Student &amp; creative coder. A pixel traveler walks across the island below a moai."></picture></p>
 
-<p align="center">I build browser experiments that turn pixels into things you can play with. In GlyphLab, a handful of characters can draw a whole planet. Try the Saturn sample and move the resolution slider.</p>
-
-<h2 align="center">Tech stack</h2>
-
-<p align="center"><code>JavaScript</code> &nbsp; <code>Canvas API</code> &nbsp; <code>HTML</code> &nbsp; <code>CSS</code> &nbsp; <code>Arduino</code> &nbsp; <code>Linux</code></p>
+<p align="center">I’m Darsh. I like building tools that run on the devices I already own. My Linux laptop doubles as a file library for my phone, and my browser is where I replay a missed chess move or turn a photo into ASCII.</p>
 
 <h2 align="center">Selected projects</h2>
 
 <p align="center">
+<a href="https://github.com/DarshNanavati28/SyncSave"><img src="./assets/project-syncsave.svg" width="390" alt="SyncSave. Pair an Android phone with a Linux laptop to share files and restore folder snapshots. Explore repository."></a>
+<a href="https://github.com/DarshNanavati28/Variation"><img src="./assets/project-variation.svg" width="390" alt="Variation. Review a PGN with Stockfish on your device, then replay a move to try a different line. Explore repository."></a>
+<a href="https://github.com/DarshNanavati28/Go-Shortner"><img src="./assets/project-go-shortner.svg" width="390" alt="Go-Shortner. Turn a long URL into an eight-character link. A local Go server handles the redirect. Explore repository."></a>
+<a href="https://github.com/DarshNanavati28/KeyGlass"><img src="./assets/project-keyglass.svg" width="390" alt="KeyGlass. See whether a connection used post-quantum key exchange, then export site checks to CSV. Explore repository."></a>
 <a href="https://darshnanavati28.github.io/GlyphLab/"><img src="./assets/project-glyphlab.svg" width="390" alt="GlyphLab. Turn photos and video into ASCII art, one character at a time. Launch the studio."></a>
-<a href="https://darshnanavati.netlify.app/"><img src="./assets/project-portfolio.svg" width="390" alt="Behind the Pixels. Pull apart a wireframe knot and explore my creative coding studies. Explore the portfolio."></a>
 </p>
+
+<h2 align="center">Tech stack</h2>
+
+<p align="center"><code>Python</code> &nbsp; <code>Go</code> &nbsp; <code>JavaScript</code> &nbsp; <code>Canvas API</code> &nbsp; <code>Arduino</code> &nbsp; <code>Linux</code></p>
 
 <h2 align="center">Open source contributions</h2>
 

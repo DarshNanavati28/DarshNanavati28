@@ -12,7 +12,7 @@ Place the **contents** of this folder, including `.github/`, at the root of the 
 | --- | --- |
 | `name`, `handle`, `role`, `bio` | Your banner title, byline and introduction. A short byline fits the postcard best. |
 | `stack`, `contacts` | Technologies and public contact links, in display order. |
-| `projects` | Copy a project entry, give it a unique lowercase ID and set its destination. Choose `saturn` or `knot` for the illustration. The description wraps automatically. |
+| `projects` | Copy a project entry, give it a unique lowercase ID and set its destination. Choose `devices`, `chess`, `redirect`, `glass` or `saturn` for the illustration. The description wraps automatically. |
 | `contributions` | Link to a file, commit, released feature or merged pull request. Describe your part. |
 | `hackathons` | Events attended. Optionally add a project, detail or certificate URL. |
 | `wins` | Confirmed prizes. Each entry generates an illustrated award card. A public results URL is optional. |
@@ -45,7 +45,7 @@ The included GitHub Actions workflow also regenerates the files when you push ch
 
 ## Artwork
 
-`art/island.jpg` is the reusable source illustration. Replace it with another landscape JPEG to change the scene. The generator embeds it in `assets/postcard.svg` so the banner loads as one image. The two project illustrations are drawn by the generator and animate when the viewer allows motion. GitHub can render the page from repository-relative image paths. [GitHub guide to images in Markdown](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#images)
+`art/island.jpg` is the reusable source illustration. Replace it with another landscape JPEG to change the scene. The generator embeds it in `assets/postcard.svg` so the banner loads as one image. The pixel traveler follows the foreground path in a four-pose walk cycle. Both the traveler and GlyphLab’s ASCII planet have a still pose for reduced-motion viewers. To adjust the trail, sprite or project illustrations, edit `scripts/illustrations.py` and rebuild. GitHub can render the page from repository-relative image paths. [GitHub guide to images in Markdown](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#images)
 
 The original illustration was generated with the built-in image generation tool using this prompt.
 

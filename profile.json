@@ -2,9 +2,45 @@
   "name": "Darsh Nanavati",
   "handle": "DarshNanavati28",
   "role": "Student & creative coder",
-  "bio": "I build browser experiments that turn pixels into things you can play with. In GlyphLab, a handful of characters can draw a whole planet. Try the Saturn sample and move the resolution slider.",
-  "stack": ["JavaScript", "Canvas API", "HTML", "CSS", "Arduino", "Linux"],
+  "bio": "I’m Darsh. I like building tools that run on the devices I already own. My Linux laptop doubles as a file library for my phone, and my browser is where I replay a missed chess move or turn a photo into ASCII.",
+  "stack": ["Python", "Go", "JavaScript", "Canvas API", "Arduino", "Linux"],
   "projects": [
+    {
+      "id": "syncsave",
+      "art": "devices",
+      "category": "Python · Linux + Android",
+      "name": "SyncSave",
+      "description": "Pair an Android phone with a Linux laptop to share files and restore folder snapshots.",
+      "url": "https://github.com/DarshNanavati28/SyncSave",
+      "linkLabel": "Explore repository"
+    },
+    {
+      "id": "variation",
+      "art": "chess",
+      "category": "Chess · Stockfish",
+      "name": "Variation",
+      "description": "Review a PGN with Stockfish on your device, then replay a move to try a different line.",
+      "url": "https://github.com/DarshNanavati28/Variation",
+      "linkLabel": "Explore repository"
+    },
+    {
+      "id": "go-shortner",
+      "art": "redirect",
+      "category": "Go · Local HTTP service",
+      "name": "Go-Shortner",
+      "description": "Turn a long URL into an eight-character link. A local Go server handles the redirect.",
+      "url": "https://github.com/DarshNanavati28/Go-Shortner",
+      "linkLabel": "Explore repository"
+    },
+    {
+      "id": "keyglass",
+      "art": "glass",
+      "category": "Browser extension · TLS",
+      "name": "KeyGlass",
+      "description": "See whether a connection used post-quantum key exchange, then export site checks to CSV.",
+      "url": "https://github.com/DarshNanavati28/KeyGlass",
+      "linkLabel": "Explore repository"
+    },
     {
       "id": "glyphlab",
       "art": "saturn",
@@ -13,15 +49,6 @@
       "description": "Turn photos and video into ASCII art, one character at a time.",
       "url": "https://darshnanavati28.github.io/GlyphLab/",
       "linkLabel": "Launch the studio"
-    },
-    {
-      "id": "portfolio",
-      "art": "knot",
-      "category": "Interactive portfolio",
-      "name": "Behind the Pixels",
-      "description": "Pull apart a wireframe knot and explore my creative coding studies.",
-      "url": "https://darshnanavati.netlify.app/",
-      "linkLabel": "Explore the portfolio"
     }
   ],
   "contributions": [
