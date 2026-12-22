@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="345" viewBox="0 0 480 345" role="img"><title>Variation — Review a PGN with Stockfish on your device, then replay a move to try a different line.</title>
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".20"/></pattern><clipPath id="card"><rect width="480" height="332" rx="16"/></clipPath></defs>
+    <style>@media (prefers-reduced-motion:no-preference){
+      .fine{animation:resolve 4s ease-in-out infinite alternate}.coarse{animation:resolve 4s ease-in-out infinite alternate-reverse}
+      @keyframes resolve{0%,35%{opacity:1}65%,100%{opacity:0}}
+    }</style>
+    <g clip-path="url(#card)"><rect width="480" height="100%" fill="#fff0cc"/>
+    <rect width="480" height="145" fill="#f3bd74"/><rect width="480" height="145" fill="url(#dots)" color="#273c37"/>
+    
+    <path d="m132 93 106-42 110 43-106 45z" fill="#915b40"/>
+    <g transform="matrix(.89 -.35 .9 .35 132 90)"><rect width="120" height="120" fill="#fff0c7"/>
+    <g fill="#af8052"><rect x="0" y="0" width="15" height="15"/><rect x="0" y="30" width="15" height="15"/><rect x="0" y="60" width="15" height="15"/><rect x="0" y="90" width="15" height="15"/><rect x="15" y="15" width="15" height="15"/><rect x="15" y="45" width="15" height="15"/><rect x="15" y="75" width="15" height="15"/><rect x="15" y="105" width="15" height="15"/><rect x="30" y="0" width="15" height="15"/><rect x="30" y="30" width="15" height="15"/><rect x="30" y="60" width="15" height="15"/><rect x="30" y="90" width="15" height="15"/><rect x="45" y="15" width="15" height="15"/><rect x="45" y="45" width="15" height="15"/><rect x="45" y="75" width="15" height="15"/><rect x="45" y="105" width="15" height="15"/><rect x="60" y="0" width="15" height="15"/><rect x="60" y="30" width="15" height="15"/><rect x="60" y="60" width="15" height="15"/><rect x="60" y="90" width="15" height="15"/><rect x="75" y="15" width="15" height="15"/><rect x="75" y="45" width="15" height="15"/><rect x="75" y="75" width="15" height="15"/><rect x="75" y="105" width="15" height="15"/><rect x="90" y="0" width="15" height="15"/><rect x="90" y="30" width="15" height="15"/><rect x="90" y="60" width="15" height="15"/><rect x="90" y="90" width="15" height="15"/><rect x="105" y="15" width="15" height="15"/><rect x="105" y="45" width="15" height="15"/><rect x="105" y="75" width="15" height="15"/><rect x="105" y="105" width="15" height="15"/></g></g>
+    <g stroke="#25463f" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M209 103q2-21 20-40l-13 5-14-7 14-17 10-11 2-12 9 8 7-10 4 13q28 14 18 53l-4 18z" fill="#416b58"/>
+    <path d="m212 103-6 8h60l-5-8zm13-64 7-5" fill="#f7d49c"/>
+    </g><path d="M250 40q16 17 5 41" fill="none" stroke="#82a77d" stroke-width="4"/>
+    <circle cx="228" cy="45" r="2.4" fill="#fff2cc"/>
+    
+    <g fill="none" stroke="#6b5234" stroke-width="1.5"><path d="M17 32V17h15m416 0h15v15M17 113v15h15m416 0h15v-15"/></g>
+    <text x="24" y="176" font-family="'Courier New', monospace" font-size="13" fill="#6b5234" font-weight="bold" letter-spacing="1.4">CHESS · STOCKFISH</text>
+    <text x="23" y="220" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="#273c37" >Variation</text>
+    <text x="25" y="249" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#273c37" >Review a PGN with Stockfish on your device, then</text><text x="25" y="270" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#273c37" >replay a move to try a different line.</text>
+    <path d="M24 285h431" stroke="#6b5234" opacity=".45"/>
+    <text x="25" y="315" font-family="'Courier New', monospace" font-size="13" fill="#273c37" font-weight="bold" letter-spacing="1.4">EXPLORE REPOSITORY</text>
+    <path d="M440 315l12-12m-12 0h12v12" fill="none" stroke="#6b5234" stroke-width="2"/></g>
+</svg>

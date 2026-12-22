@@ -1,10 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="332" viewBox="0 0 480 332" role="img"><title>GlyphLab — Turn photos and video into ASCII art, one character at a time.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="345" viewBox="0 0 480 345" role="img"><title>GlyphLab — Turn photos and video into ASCII art, one character at a time.</title>
 <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".20"/></pattern><clipPath id="card"><rect width="480" height="332" rx="16"/></clipPath></defs>
     <style>@media (prefers-reduced-motion:no-preference){
       .fine{animation:resolve 4s ease-in-out infinite alternate}.coarse{animation:resolve 4s ease-in-out infinite alternate-reverse}
-      .knot{transform-origin:242px 75px;animation:tilt 5s ease-in-out infinite alternate}
       @keyframes resolve{0%,35%{opacity:1}65%,100%{opacity:0}}
-      @keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
     }</style>
     <g clip-path="url(#card)"><rect width="480" height="100%" fill="#143e3c"/>
     <rect width="480" height="145" fill="#103331"/><rect width="480" height="145" fill="url(#dots)" color="#fff4d8"/>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="345" viewBox="0 0 480 345" role="img"><title>SyncSave — Pair an Android phone with a Linux laptop to share files and restore folder snapshots.</title>
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".20"/></pattern><clipPath id="card"><rect width="480" height="332" rx="16"/></clipPath></defs>
+    <style>@media (prefers-reduced-motion:no-preference){
+      .fine{animation:resolve 4s ease-in-out infinite alternate}.coarse{animation:resolve 4s ease-in-out infinite alternate-reverse}
+      @keyframes resolve{0%,35%{opacity:1}65%,100%{opacity:0}}
+    }</style>
+    <g clip-path="url(#card)"><rect width="480" height="100%" fill="#183e3a"/>
+    <rect width="480" height="145" fill="#a9d8c1"/><rect width="480" height="145" fill="url(#dots)" color="#fff4d8"/>
+    
+    <ellipse cx="239" cy="120" rx="115" ry="7" fill="#70a797"/>
+    <g stroke="#234b47" stroke-width="3" stroke-linejoin="round">
+    <rect x="155" y="27" width="125" height="81" rx="6" fill="#567f72"/>
+    <rect x="162" y="34" width="111" height="64" rx="2" fill="#ffedc9"/>
+    <path d="M156 106h124l18 10-4 4H140l-3-4z" fill="#e4dabc"/>
+    <path d="M183 57h20l6 6h35v22h-61z" fill="#e98a4e"/>
+    <path d="M183 66h62l-4 19h-58z" fill="#ffbd66"/>
+    <rect x="278" y="53" width="42" height="69" rx="6" fill="#285953"/>
+    <rect x="282" y="59" width="34" height="53" rx="2" fill="#e4efc9" stroke-width="1"/>
+    <path d="m290 87 7 7 11-16" fill="none" stroke="#458974"/>
+    </g><path d="M254 45q30-34 47-3" fill="none" stroke="#37766a" stroke-width="2" stroke-dasharray="3 4"/>
+    <path d="m296 41 7 4 1-8" fill="none" stroke="#37766a" stroke-width="2"/>
+    
+    <g fill="none" stroke="#b2dec6" stroke-width="1.5"><path d="M17 32V17h15m416 0h15v15M17 113v15h15m416 0h15v-15"/></g>
+    <text x="24" y="176" font-family="'Courier New', monospace" font-size="13" fill="#b2dec6" font-weight="bold" letter-spacing="1.4">PYTHON · LINUX + ANDROID</text>
+    <text x="23" y="220" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="#fff4d8" >SyncSave</text>
+    <text x="25" y="249" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#fff4d8" >Pair an Android phone with a Linux laptop to share</text><text x="25" y="270" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#fff4d8" >files and restore folder snapshots.</text>
+    <path d="M24 285h431" stroke="#b2dec6" opacity=".45"/>
+    <text x="25" y="315" font-family="'Courier New', monospace" font-size="13" fill="#fff4d8" font-weight="bold" letter-spacing="1.4">EXPLORE REPOSITORY</text>
+    <path d="M440 315l12-12m-12 0h12v12" fill="none" stroke="#b2dec6" stroke-width="2"/></g>
+</svg>
