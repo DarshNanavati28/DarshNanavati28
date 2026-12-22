@@ -1,253 +1,219 @@
-"""Build the GitHub profile with Python 3.9+ and the standard library."""
-
+"""Regenerate the island profile from profile.json."""
 import argparse
-import base64
+import html
 import json
-import math
 import re
 import sys
 import textwrap
 from datetime import date
-from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from illustrations import PALETTES, chess, devices, glass, redirect, traveler
-
+from illustrations import PATTERNS, icon
+from island import render
+from pixels import pixel_text
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
-INK = "#143e3c"
-CREAM = "#fff4d8"
-MINT = "#a6d9bb"
-ORANGE = "#ff8652"
-SERIF = "Georgia, 'Times New Roman', serif"
-MONO = "'Courier New', monospace"
-SANS = "Arial, Helvetica, sans-serif"
+BG, EDGE, PAPER, MUTED = "#192b3e", "#38546a", "#fff1cd", "#b8ccce"
+MINT, GOLD, APRICOT = "#83d5bc", "#ffd18d", "#ffa58a"
+ACCENTS = dict(devices=MINT, chess=GOLD, redirect="#93cfe1", glass="#e9b2d4", saturn=APRICOT)
+ESC = html.escape
 
 
-def svg(width, height, title, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" role="img"><title>{escape(title)}</title>\n'
-            f'{body}\n</svg>\n')
+def svg(w, h, alt, body):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img"><title>{ESC(alt)}</title>{body}</svg>\n'
 
 
-def label(x, y, content, size, color=INK, font=SANS, extra=""):
-    return (f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" '
-            f'fill="{color}" {extra}>{escape(str(content))}</text>')
+def panel(w, h, fill=BG):
+    # Clipped corners and the two short copper highlights recur on every panel.
+    return (f'<path fill="{fill}" stroke="{EDGE}" d="M7 1H{w-8}v3h4v4h3v{h-16}h-3v4h-4v3H7v-3H3v-4H1V8h2V4h4Z"/>'
+            f'<path d="M9 4h16M4 9v8" fill="none" stroke="#587282"/>')
 
 
-def small(x, y, content, color=INK):
-    return label(x, y, content.upper(), 13, color, MONO,
-                 'font-weight="bold" letter-spacing="1.4"')
+def label(text, x, y, size=16, color=PAPER, bold=False, mono=False, anchor="start"):
+    font = "monospace" if mono else "Verdana,Arial,sans-serif"
+    return f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{color}" font-weight="{700 if bold else 400}" text-anchor="{anchor}">{ESC(str(text))}</text>'
 
 
-def banner(p, animated=True):
-    photo = base64.b64encode((ROOT / "art/island.jpg").read_bytes()).decode("ascii")
-    names = p["name"].strip().split(maxsplit=1)
-    art = f'''
-    <defs><clipPath id="edge"><rect width="1080" height="400" rx="18"/></clipPath>
-    <pattern id="stripe" width="36" height="6" patternUnits="userSpaceOnUse">
-    <path d="M0 6l6-6h12l-6 6Z" fill="{ORANGE}"/><path d="M18 6l6-6h12l-6 6Z" fill="{INK}"/></pattern></defs>
-    <g clip-path="url(#edge)"><rect width="1080" height="400" fill="{CREAM}"/>
-    <image xmlns:xlink="http://www.w3.org/1999/xlink" x="477" width="603" height="400"
-      preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,{photo}"/>
-    {traveler(animated)}
-    <path d="M38 65h397M38 303h397" stroke="{INK}" opacity=".45"/>
-    <circle cx="48" cy="39" r="10" fill="{ORANGE}"/><path d="M35 42q6-4 13 0t14 0m-25 5q6-4 12 0t12 0" fill="none" stroke="{INK}" stroke-width="2"/>
-    {small(72, 44, "Island field notes")}
-    {label(38, 145, names[0], min(83, 660 / max(1, len(names[0]))), INK, SERIF)}
-    {label(36, 226, names[1] if len(names) > 1 else "", min(83, 660 / max(1, len(names[-1]))), INK, SERIF)}
-    {label(40, 271, p["role"], min(23, 650 / max(1, len(p["role"]))), INK, SANS)}
-    {small(40, 352, "@" + p["handle"])}
-    <rect y="394" width="477" height="6" fill="url(#stripe)"/></g>'''
-    return svg(1080, 400, p["name"] + " · Island field notes", art)
+def lines(text, width, x, y, size, step, color=MUTED):
+    words=textwrap.wrap(text,width) or [""]
+    return "".join(label(s,x,y+i*step,size,color) for i,s in enumerate(words)), len(words)
 
 
-def saturn(coarse=False):
-    # Sample a tilted planet and annulus onto a character grid, like GlyphLab.
-    rows = []
-    for row in range(26):
-        chars = []
-        for col in range(72):
-            x, y = (col - 36) / 23, (row - 13) / 14
-            u, v = x * .96 - y * .28, x * .28 + y * .96
-            ring = (u / 1.39) ** 2 + (v / .27) ** 2
-            sphere = x*x + y*y
-            ch = " "
-            if sphere < .49:
-                tone = .52 - x*.32 - y*.22 + .25*math.sin((y+x*.16)*24)
-                ch = ".,:;+*#@"[max(0, min(7, int(tone*8)))]
-            if .68 < ring < 1.0 and (sphere >= .49 or v > 0):
-                ch = "=+"[(col+row) % 2]
-            if coarse and (row % 2 or col % 2):
-                ch = " "
-            chars.append(ch)
-        rows.append(label(83, 11+row*5.25, "".join(chars), 7.4, CREAM, MONO,
-                          'xml:space="preserve"'))
-    return "".join(rows)
+def section(title):
+    size = min(2.7, 255/max(1,len(title)*6))
+    start=(350-(len(title)*6-1)*size)/2
+    rails = (f'<path stroke="#63968f" stroke-width="2" d="M4 20H{start-12}M{350-start+12} 20h{start-16}"/>'
+             f'<path fill="{GOLD}" d="M2 17h6v6H2zm340 0h6v6h-6z"/>')
+    plaque=f'<rect x="{start-9}" y="3" width="{350-2*start+18}" height="34" rx="2" fill="{BG}"/>'
+    return svg(350,40,title,rails+plaque+pixel_text(title,start,20-size*3.5,size,MINT))
 
 
-def project_card(item):
-    motif = item["art"]
-    bg, panel, fg, accent = PALETTES[motif]
-    title_size = min(40, 672 / max(1, len(item["name"])))
-    lines = textwrap.wrap(item["description"], width=51)
-    divider_y = 243 + 21*len(lines)
-    dots = '<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".20"/></pattern>'
-    if motif == "saturn":
-        study = f'<g class="fine">{saturn()}</g><g class="coarse" opacity="0">{saturn(coarse=True)}</g>'
-    else:
-        study = {"devices": devices, "chess": chess, "redirect": redirect, "glass": glass}[motif]()
-    art = f'''<defs>{dots}<clipPath id="card"><rect width="480" height="{divider_y+47}" rx="16"/></clipPath></defs>
-    <style>@media (prefers-reduced-motion:no-preference){{
-      .fine{{animation:resolve 4s ease-in-out infinite alternate}}.coarse{{animation:resolve 4s ease-in-out infinite alternate-reverse}}
-      @keyframes resolve{{0%,35%{{opacity:1}}65%,100%{{opacity:0}}}}
-    }}</style>
-    <g clip-path="url(#card)"><rect width="480" height="100%" fill="{bg}"/>
-    <rect width="480" height="145" fill="{panel}"/><rect width="480" height="145" fill="url(#dots)" color="{fg}"/>
-    {study}
-    <g fill="none" stroke="{accent}" stroke-width="1.5"><path d="M17 32V17h15m416 0h15v15M17 113v15h15m416 0h15v-15"/></g>
-    {small(24, 176, item["category"], accent)}
-    {label(23, 220, item["name"], title_size, fg, SERIF)}
-    {"".join(label(25, 249+i*21, line, 17, fg) for i, line in enumerate(lines))}
-    <path d="M24 {divider_y}h431" stroke="{accent}" opacity=".45"/>
-    {small(25, divider_y+30, item["linkLabel"], fg)}
-    <path d="M440 {divider_y+30}l12-12m-12 0h12v12" fill="none" stroke="{accent}" stroke-width="2"/></g>'''
-    # Transparent space beneath each card also separates wrapped rows on mobile.
-    return svg(480, divider_y+60, item["name"] + " — " + item["description"], art)
+def project(item):
+    art=item["art"]
+    accent=ACCENTS[art] if art in ACCENTS else GOLD
+    body,count=lines(item["description"],32,15,108,14.5,19)
+    h= max(197,125+count*19+15)
+    scale=min(2.8,245/max(1,6*len(item["name"])))
+    detail=label(item["category"],15,83,12,accent,True,True)
+    badge=f'<path d="M215 9h47v47h-47z" fill="#294152"/>{icon(art,219,17,2.45,accent)}'
+    title=pixel_text(item["name"],15,61-7*scale,scale,PAPER)
+    stripe=f'<path d="M15 18h22m4 0h6" stroke="{accent}" stroke-width="4"/>'
+    foot=label(item["linkLabel"],15,h-12,12,PAPER,True,True)
+    arrow=f'<path d="M244 {h-14}h11m-4-4 4 4-4 4" fill="none" stroke="{accent}" stroke-width="2"/>'
+    return svg(276,h,item["name"],panel(276,h)+stripe+badge+title+detail+body+
+               f'<path d="M15 {h-34}h245" stroke="{EDGE}"/>'+foot+arrow)
 
 
-def href(url):
-    parsed = urlsplit(url)
-    if parsed.scheme != "https" or not parsed.hostname or any(c.isspace() for c in url):
-        raise ValueError(f"Expected an HTTPS link, got {url!r}")
-    return escape(url, quote=True)
+def intro(p, width):
+    size=16
+    words=textwrap.wrap(p["bio"], max(12,int((width-44)/(size*.55))))
+    height=65+len(words)*23
+    content=pixel_text('About Darsh' if p['name']=='Darsh Nanavati' else 'About me',19,15,2.2,MINT)
+    content+=label(p["role"],width-18,30,13,GOLD,False,True,"end")
+    for i,line in enumerate(words):
+        content+=label(line,20,63+i*23,size)
+    return svg(width,height,p["bio"],panel(width,height)+content)
 
 
-def link(text, url):
-    return f'<a href="{href(url)}">{escape(text)}</a>' if url else escape(text)
+def chip(text, color, arrow=False):
+    w=max(92, int(len(text)*8.9)+48)
+    return svg(w,36,text,panel(w,34)+f'<rect x="13" y="14" width="6" height="6" fill="{color}"/>'+
+               label(text,26,22,14,PAPER,True,True)+(label("↗",w-20,21,13,color) if arrow else "")),w
 
 
-def award_card(win):
-    ribbon = '<path d="M73 100l-7 33 17-8 11 10 5-35m5-3 5 34 12-13 15 5-12-35" fill="#bf653e"/>'
-    edge = []
-    for i in range(160):
-        angle = math.tau * i / 160
-        radius = 46 + 2.4*math.cos(20*angle)
-        edge.append(f"{100+radius*math.cos(angle):.2f},{65+radius*math.sin(angle):.2f}")
-    lines = textwrap.wrap(win["description"], 49)
-    height = max(150, 118 + len(lines)*22)
-    text = "".join(label(190, 109 + i*22, line, 18) for i, line in enumerate(lines))
-    art = f'''<rect width="660" height="{height}" rx="14" fill="{CREAM}"/>
-    <rect x="7" y="7" width="646" height="{height-14}" rx="10" fill="none" stroke="#d2b489"/>
-    <path d="M167 17v{height-34}" stroke="#d2b489" stroke-dasharray="3 5"/>
-    {ribbon}<polygon points="{" ".join(edge)}" fill="{ORANGE}"/>
-    <circle cx="100" cy="65" r="38" fill="none" stroke="{INK}"/>
-    {label(100, 72, win["award"], min(21, 108/max(1,len(win["award"]))), INK, SERIF, 'text-anchor="middle" font-weight="bold"')}
-    {small(190, 39, win["title"])}
-    {label(188, 80, win["project"], min(38, 730/max(1,len(win["project"]))), INK, SERIF)}
-    {text}'''
-    return svg(660, height, f'{win["award"]} · {win["title"]} · {win["project"]}', art)
+def record(title, description, art, width, accent, kicker=""):
+    start=72
+    content,n=lines(description,max(20,int((width-start-16)/7.9)),start,65,15,21)
+    h=max(95,72+n*21)
+    shape=icon(art,14,25,3.5,accent)
+    return svg(width,h,title,panel(width,h)+shape+label(kicker,start,19,11,accent,True,True)+
+               label(title,start,42,min(21,(width-start-15)/max(1,len(title)) * 1.65),PAPER,True)+content)
 
 
-def center(content):
-    return f'<p align="center">{content}</p>'
+def stat(item):
+    w,h=190,86
+    value=str(item["value"])
+    wave=''.join(f'M{x} 76h9v-2h9v2h9' for x in range(-28,205,27))
+    sea=(f'<defs><clipPath id="water"><rect x="5" y="66" width="180" height="15"/></clipPath></defs>'
+         f'<g clip-path="url(#water)"><path class="ripple" d="{wave}" fill="none" stroke="#4e938c" stroke-width="2"/></g>'
+         '<style>@media(prefers-reduced-motion:no-preference){.ripple{animation:tide 3s linear infinite}@keyframes tide{to{transform:translateX(27px)}}}</style>')
+    s=min(4.5,160/max(1,6*len(value)))
+    return svg(w,h,value+" "+item["label"],panel(w,h)+pixel_text(value,(w-(len(value)*6-1)*s)/2,12,s,GOLD)+
+               label(item["label"],w/2,62,14,PAPER,False,False,"middle")+sea)
 
 
-def heading(content):
-    return f'<h2 align="center">{escape(content)}</h2>'
+def link(url, content):
+    if not url: return content
+    u=urlsplit(url)
+    if u.scheme!='https' or not u.hostname or any(c.isspace() for c in url):
+        raise ValueError(f"Expected an HTTPS link: {url}")
+    return f'<a href="{ESC(url)}">{content}</a>'
 
 
-def image_tag(filename, width, alt):
-    return f'<img src="./assets/{filename}" width="{width}" alt="{escape(alt, quote=True)}">'
+def img(filename, width, alt):
+    return f'<img src="./assets/{filename}" width="{width}" alt="{ESC(alt)}">'
 
 
-def links(items):
-    return ' &nbsp;·&nbsp; '.join(link(i["title"], i["url"]) for i in items)
+def center(items):
+    return '<p align="center">\n'+'\n'.join(items)+'\n</p>'
 
 
 def build(p):
-    files = {"assets/postcard.svg": banner(p), "assets/postcard-still.svg": banner(p, animated=False)}
-    hero = image_tag("postcard.svg", "100%", f'{p["name"]} · {p["role"]}. A pixel traveler walks across the island below a moai.')
-    sections = ["<!-- Generated from profile.json by scripts/build.py. -->",
-                center('<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/postcard-still.svg">' + hero + '</picture>'),
-                center(escape(p["bio"])),
-                heading("Selected projects")]
-    cards = []
+    gif,still=render(p["name"])
+    files={"island-walk.gif":gif,"island-rest.png":still}
+    sections=["<!-- Generated from profile.json. Run python scripts/build.py to update. -->"]
+    def tile(key, data, width, alt, url=None):
+        if key in files: raise ValueError(f"Duplicate asset filename: {key}")
+        files[key]=data
+        return link(url,img(key,width,alt))
+    def heading(key,title):
+        sections.append(center([tile("heading-"+key+".svg",section(title),350,title)]))
+    def responsive(key, renderer, alt, url=None):
+        normal=tile(key+".svg",renderer(770),"100%",alt)
+        files[key+"-mobile.svg"]=renderer(355)
+        return link(url,f'<picture><source media="(max-width: 600px)" srcset="./assets/{key}-mobile.svg">{normal}</picture>')
+    hero=img("island-walk.gif","100%",p["name"]+" · A pixel hiker walks the coast below four moai at sunset.")
+    sections.append(center(['<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/island-rest.png">'+hero+'</picture>']))
+    sections.append(center([responsive("intro",lambda w:intro(p,w),p["role"]+". "+p["bio"])]))
+    heading("stack","Tech stack")
+    stack=[]
+    for i,t in enumerate(p["stack"]):
+        art,w=chip(t,(MINT,GOLD,APRICOT)[i%3])
+        stack.append(tile(f"skill-{i}.svg",art,w,t))
+    sections.append(center(stack))
+    heading("work","Project inventory")
+    cards=[]
     for item in p["projects"]:
-        slug = item["id"]
-        path = f"assets/project-{slug}.svg"
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or path in files:
-            raise ValueError("Each project needs a unique lowercase, hyphen-separated id")
-        if item["art"] not in PALETTES:
-            raise ValueError("Choose project art from " + ", ".join(PALETTES))
-        files[path] = project_card(item)
-        alt = f'{item["name"]}. {item["description"]} {item["linkLabel"]}.'
-        cards.append(f'<a href="{href(item["url"])}">{image_tag(Path(path).name, "390", alt)}</a>')
-    if cards:
-        sections.append(center("\n" + "\n".join(cards) + "\n"))
-    sections.extend([heading("Tech stack"),
-                     center(" &nbsp; ".join(f'<code>{escape(t)}</code>' for t in p["stack"]))])
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',item["id"]) or item["art"] not in ACCENTS:
+            raise ValueError("Invalid project id or illustration: "+item["id"])
+        alt=item["name"]+" · "+item["description"]
+        cards.append(tile("project-"+item["id"]+".svg",project(item),250,alt,item["url"]))
+    directory=dict(name="All repositories",category="GitHub / directory",art="flag",
+                   description="Browse the rest of my public code and follow what I’m working on.",linkLabel="Open GitHub")
+    cards.append(tile("directory.svg",project(directory),250,"Browse all public repositories",
+                      "https://github.com/"+p["handle"]+"?tab=repositories"))
+    for i in range(0,len(cards),3): sections.append(center(cards[i:i+3]))
     if p["contributions"]:
-        sections.append(heading("Open source contributions"))
-        for c in p["contributions"]:
-            sections.append(center(f'<strong>{link(c["title"], c["url"])}</strong><br>{escape(c["description"])}'))
-    if p["wins"] or p["hackathons"]:
-        sections.append(heading("Hackathon logbook"))
-        for i, w in enumerate(p["wins"], start=1):
-            filename = f"award-{i}.svg"
-            files[f"assets/{filename}"] = award_card(w)
-            alt = f'{w["award"]} at {w["title"]} — {w["project"]}. {w["description"]}'
-            card = image_tag(filename, "600", alt)
-            if w.get("url"):
-                card = f'<a href="{href(w["url"])}">{card}</a>'
-            sections.append(center(card))
-        if p["hackathons"]:
-            entries = []
-            for event in p["hackathons"]:
-                title = link(event["title"], event.get("url"))
-                detail = event.get("project") or event.get("detail")
-                entries.append(title + (f' · {escape(detail)}' if detail else ''))
-            sections.append(center('<strong>Participated in</strong><br>' + '<br>'.join(entries)))
-    stats = p["stats"]
-    if stats["items"]:
-        day = date.fromisoformat(stats["asOf"])
-        sections.extend([heading("Island by numbers"),
-                         center(' &nbsp;·&nbsp; '.join(f'<strong>{escape(str(s["value"]))}</strong> {link(s["label"], s.get("url"))}' for s in stats["items"])
-                                + f'<br><sub>Snapshot · {day.day} {day:%b %Y}</sub>')])
-    sections.extend([heading("Send a postcard"), center(links(p["contacts"]))])
-    files["README.md"] = "\n\n".join(sections) + "\n"
-    return files
+        heading("source","Open source")
+    for i,c in enumerate(p["contributions"]):
+        sections.append(center([responsive(f"contribution-{i}",lambda w:record(c["title"],c["description"],"code",w,MINT,"SOURCE CODE"),
+                                          c["title"]+" · "+c["description"],c["url"])]))
+    if p["wins"] or p["hackathons"]: heading("events","Hackathon log")
+    for i,a in enumerate(p["wins"]):
+        title=a["award"]+" / "+a["project"]
+        sections.append(center([responsive(f"award-{i+1}",lambda w:record(title,a["description"],"trophy",w,GOLD,a["title"].upper()),
+                                          a["title"]+" · "+title+" · "+a["description"],a.get("url"))]))
+    if p["hackathons"]:
+        entries=[]
+        for i,e in enumerate(p["hackathons"]):
+            detail=e.get("project") or e.get("detail") or "Participant"
+            body,count=lines(detail,31,14,42,12.5,16)
+            height=max(67,31+16*count+10)
+            text=e["title"]+" · Participant"+(" · "+detail if detail!="Participant" else "")
+            graphic=svg(248,height,text,panel(248,height,"#243749")+
+                        label(e["title"],14,23,15,PAPER,True)+body)
+            entries.append(tile(f"event-{i}.svg",graphic,230,text,e.get("url")))
+        sections.append(center(entries))
+    if p["stats"]["items"]:
+        heading("stats","Island records")
+        sections.append(center([tile(f"stat-{i}.svg",stat(v),185,str(v["value"])+" "+v["label"],v.get("url"))
+                                for i,v in enumerate(p["stats"]["items"])]))
+        day=date.fromisoformat(p["stats"]["asOf"])
+        sections.append(center([f'<sub>Snapshot · {day.day} {day:%b %Y}</sub>']))
+    heading("contact","Find me")
+    contacts=[]
+    for i,c in enumerate(p["contacts"]):
+        art,w=chip(c["title"],GOLD,True)
+        contacts.append(tile(f"contact-{i}.svg",art,w,c["title"],c["url"]))
+    sections.append(center(contacts))
+    output={ROOT/"README.md":("\n\n".join(sections)+"\n").encode("utf-8")}
+    for name,data in files.items():
+        if isinstance(data,str):
+            ElementTree.fromstring(data)
+            data=data.encode("utf-8")
+        output[ASSETS/name]=data
+    return output
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="report stale outputs without writing")
-    args = parser.parse_args()
-    files = build(json.loads((ROOT / "profile.json").read_text(encoding="utf-8")))
-    for name, content in files.items():
-        if name.endswith(".svg"):
-            ElementTree.fromstring(content)
-    obsolete = [p for glob in ("project-*.svg", "award-*.svg") for p in ASSETS.glob(glob)
-                if p.relative_to(ROOT).as_posix() not in files]
-    stale = []
-    for name, content in files.items():
-        path = ROOT / name
-        if path.exists() and path.read_text(encoding="utf-8") == content:
-            continue
-        stale.append(name)
-        if not args.check:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content.encode("utf-8"))
-    if args.check and (stale or obsolete):
-        sys.exit("Regeneration required: " + ", ".join(stale + [p.name for p in obsolete]))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check",action="store_true",help="verify the committed README and images")
+    args=parser.parse_args()
+    output=build(json.loads((ROOT/"profile.json").read_text(encoding="utf-8-sig")))
+    patterns=("project-*.svg","award-*.svg","contribution-*.svg","contact-*.svg","stat-*.svg",
+              "skill-*.svg","event-*.svg","heading-*.svg","postcard.svg","postcard-still.svg")
+    old={p for pat in patterns for p in ASSETS.glob(pat)}-output.keys()
+    changed=[p for p,data in output.items() if not p.exists() or p.read_bytes()!=data]
+    if args.check and (changed or old): sys.exit("Run the generator to update: "+", ".join(p.name for p in [*changed,*old]))
     if not args.check:
-        for path in obsolete:
-            path.unlink()
-    print(f"{len(files)} profile files verified.")
+        ASSETS.mkdir(exist_ok=True)
+        for p in changed: p.write_bytes(output[p])
+        for p in old: p.unlink()
+    print(f"Verified {len(output)} profile files.")
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
