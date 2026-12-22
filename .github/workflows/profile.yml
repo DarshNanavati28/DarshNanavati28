@@ -6,7 +6,7 @@ on:
     paths:
       - profile.json
       - art/island.jpg
-      - scripts/build.py
+      - "scripts/*.py"
       - .github/workflows/profile.yml
 
 permissions:
