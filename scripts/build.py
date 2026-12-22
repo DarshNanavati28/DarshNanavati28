@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+from illustrations import PALETTES, chess, devices, glass, redirect, traveler
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -41,7 +43,7 @@ def small(x, y, content, color=INK):
                  'font-weight="bold" letter-spacing="1.4"')
 
 
-def banner(p):
+def banner(p, animated=True):
     photo = base64.b64encode((ROOT / "art/island.jpg").read_bytes()).decode("ascii")
     names = p["name"].strip().split(maxsplit=1)
     art = f'''
@@ -51,6 +53,7 @@ def banner(p):
     <g clip-path="url(#edge)"><rect width="1080" height="400" fill="{CREAM}"/>
     <image xmlns:xlink="http://www.w3.org/1999/xlink" x="477" width="603" height="400"
       preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,{photo}"/>
+    {traveler(animated)}
     <path d="M38 65h397M38 303h397" stroke="{INK}" opacity=".45"/>
     <circle cx="48" cy="39" r="10" fill="{ORANGE}"/><path d="M35 42q6-4 13 0t14 0m-25 5q6-4 12 0t12 0" fill="none" stroke="{INK}" stroke-width="2"/>
     {small(72, 44, "Island field notes")}
@@ -86,39 +89,21 @@ def saturn(coarse=False):
     return "".join(rows)
 
 
-def knot():
-    # Draw meridians along a trefoil. The shaded strands reveal its crossings.
-    paths = []
-    for strand in range(15):
-        points = []
-        phase = math.tau * strand / 15
-        for step in range(181):
-            t = math.tau * step / 180
-            r = 2 + .77*math.cos(3*t) + .23*math.cos(phase)
-            x = r*math.cos(2*t)
-            y = r*math.sin(2*t)*.53 + math.sin(3*t)*.75 + .23*math.sin(phase)
-            points.append(f"{242 + x*39:.1f},{75 + y*28:.1f}")
-        shade = ["#214f49", "#327e6d", "#f7df99", "#579482"][strand//4]
-        paths.append(f'<polyline points="{" ".join(points)}" fill="none" stroke="{shade}" stroke-width="1.4"/>')
-    return "".join(paths)
-
-
 def project_card(item):
-    dark = item["art"] == "saturn"
-    bg, panel, fg, accent = ((INK, "#103331", CREAM, MINT) if dark else
-                             ("#f6e8c5", "#c1d8ae", INK, "#356556"))
+    motif = item["art"]
+    bg, panel, fg, accent = PALETTES[motif]
     title_size = min(40, 672 / max(1, len(item["name"])))
     lines = textwrap.wrap(item["description"], width=51)
     divider_y = 243 + 21*len(lines)
     dots = '<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".20"/></pattern>'
-    study = (f'<g class="fine">{saturn()}</g><g class="coarse" opacity="0">{saturn(coarse=True)}</g>'
-             if dark else f'<g class="knot">{knot()}</g>')
+    if motif == "saturn":
+        study = f'<g class="fine">{saturn()}</g><g class="coarse" opacity="0">{saturn(coarse=True)}</g>'
+    else:
+        study = {"devices": devices, "chess": chess, "redirect": redirect, "glass": glass}[motif]()
     art = f'''<defs>{dots}<clipPath id="card"><rect width="480" height="{divider_y+47}" rx="16"/></clipPath></defs>
     <style>@media (prefers-reduced-motion:no-preference){{
       .fine{{animation:resolve 4s ease-in-out infinite alternate}}.coarse{{animation:resolve 4s ease-in-out infinite alternate-reverse}}
-      .knot{{transform-origin:242px 75px;animation:tilt 5s ease-in-out infinite alternate}}
       @keyframes resolve{{0%,35%{{opacity:1}}65%,100%{{opacity:0}}}}
-      @keyframes tilt{{from{{transform:rotate(-4deg)}}to{{transform:rotate(4deg)}}}}
     }}</style>
     <g clip-path="url(#card)"><rect width="480" height="100%" fill="{bg}"/>
     <rect width="480" height="145" fill="{panel}"/><rect width="480" height="145" fill="url(#dots)" color="{fg}"/>
@@ -130,7 +115,8 @@ def project_card(item):
     <path d="M24 {divider_y}h431" stroke="{accent}" opacity=".45"/>
     {small(25, divider_y+30, item["linkLabel"], fg)}
     <path d="M440 {divider_y+30}l12-12m-12 0h12v12" fill="none" stroke="{accent}" stroke-width="2"/></g>'''
-    return svg(480, divider_y+47, item["name"] + " — " + item["description"], art)
+    # Transparent space beneath each card also separates wrapped rows on mobile.
+    return svg(480, divider_y+60, item["name"] + " — " + item["description"], art)
 
 
 def href(url):
@@ -183,11 +169,11 @@ def links(items):
 
 
 def build(p):
-    files = {"assets/postcard.svg": banner(p)}
+    files = {"assets/postcard.svg": banner(p), "assets/postcard-still.svg": banner(p, animated=False)}
+    hero = image_tag("postcard.svg", "100%", f'{p["name"]} · {p["role"]}. A pixel traveler walks across the island below a moai.')
     sections = ["<!-- Generated from profile.json by scripts/build.py. -->",
-                center(image_tag("postcard.svg", "100%", f'{p["name"]} · {p["role"]}. A moai overlooks the Pacific.')),
-                center(escape(p["bio"])), heading("Tech stack"),
-                center(" &nbsp; ".join(f'<code>{escape(t)}</code>' for t in p["stack"])),
+                center('<picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/postcard-still.svg">' + hero + '</picture>'),
+                center(escape(p["bio"])),
                 heading("Selected projects")]
     cards = []
     for item in p["projects"]:
@@ -195,13 +181,15 @@ def build(p):
         path = f"assets/project-{slug}.svg"
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or path in files:
             raise ValueError("Each project needs a unique lowercase, hyphen-separated id")
-        if item["art"] not in {"saturn", "knot"}:
-            raise ValueError("Project art must be saturn or knot")
+        if item["art"] not in PALETTES:
+            raise ValueError("Choose project art from " + ", ".join(PALETTES))
         files[path] = project_card(item)
         alt = f'{item["name"]}. {item["description"]} {item["linkLabel"]}.'
         cards.append(f'<a href="{href(item["url"])}">{image_tag(Path(path).name, "390", alt)}</a>')
     if cards:
         sections.append(center("\n" + "\n".join(cards) + "\n"))
+    sections.extend([heading("Tech stack"),
+                     center(" &nbsp; ".join(f'<code>{escape(t)}</code>' for t in p["stack"]))])
     if p["contributions"]:
         sections.append(heading("Open source contributions"))
         for c in p["contributions"]:
